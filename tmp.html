@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Gestionnaire de Joueurs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .admin-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .admin-info h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .action-btn .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .action-btn .label {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .players-table {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .players-table h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.1em;
+        }
+
+        th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.05em;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        .money {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mini-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .mini-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 1.3em;
+        }
+
+        .note-preview {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Gestionnaire de Joueurs</h1>
+            <p>Interface simple et intuitive pour gérer vos joueurs</p>
+        </div>
+
+        <div class="admin-info">
+            <h3>👤 Connecté en tant que: <span id="adminName">Admin</span></h3>
+            <p>📱 Discord: <span id="adminDiscord">admin#0000</span></p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="value" id="totalPlayers">0</div>
+                <div class="label">👥 Joueurs</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="totalMoney">0€</div>
+                <div class="label">💰 Argent Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="avgMoney">0€</div>
+                <div class="label">📊 Moyenne</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="action-btn" onclick="openAddPlayer()">
+                <div class="icon">➕</div>
+                <div class="label">Ajouter un Joueur</div>
+            </button>
+            <button class="action-btn" onclick="openModifyMoney()">
+                <div class="icon">💵</div>
+                <div class="label">Modifier l'Argent</div>
+            </button>
+            <button class="action-btn" onclick="openHistory()">
+                <div class="icon">📜</div>
+                <div class="label">Voir l'Historique</div>
+            </button>
+            <button class="action-btn" onclick="openStats()">
+                <div class="icon">📊</div>
+                <div class="label">Statistiques</div>
+            </button>
+        </div>
+
+        <div class="players-table">
+            <h2>📋 Liste des Joueurs</h2>
+            <div id="tableContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter Joueur -->
+    <div class="modal" id="modalAddPlayer">
+        <div class="modal-content">
+            <h2>➕ Ajouter un Nouveau Joueur</h2>
+            <div class="form-group">
+                <label>👤 Nom du joueur :</label>
+                <input type="text" id="newPlayerName" placeholder="Entrez le nom du joueur...">
+            </div>
+            <div class="form-group">
+                <label>💰 Argent initial (€) :</label>
+                <input type="number" id="newPlayerMoney" placeholder="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>📝 Note (optionnel) :</label>
+                <textarea id="newPlayerNote" placeholder="Ajoutez une note..."></textarea>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="addPlayer()">✅ Ajouter</button>
+                <button class="btn btn-secondary" onclick="closeModal('modalAddPlayer')">❌ Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modifier Argent -->
+    <div class="modal" id="modalModifyMoney" >
+        <div class="modal-content">
+            <h2>💵 Modifier l'Argent</h2>
+            <div class="form-group">
+                <label>🎮 Sélectionner le joueur :</label>
+                <select id="selectPlayerMoney"></select>
+            </div>
+            <div class="form-group">
+                <label>💰 Montant à ajouter/retirer (€) :</label>
+                <input type="number" id="moneyAmount" placeholder="Entrez un montant (positif = ajouter, négatif = retirer)">
+                <p style="margin-top: 10px; color: #666; font-size: 0.95em;">
+                    💡 Exemple : 100 pour ajouter 100€, -50 pour retirer 50€
+                </p>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="modifyMoney()">✅ Valider</button>
+                <button class="btn btn-secondary" onclick="closeModal('modalModifyMoney')">❌ Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modifier Note -->
+    <div class="modal" id="modalModifyNote">
+        <div class="modal-content">
+            <h2>📝 Modifier la Note</h2>
+            <div class="form-group">
+                <label>Joueur : <strong id="notePlayerName"></strong></label>
+            </div>
+            <div class="form-group">
+                <label>📝 Nouvelle note :</label>
+                <textarea id="noteContent" placeholder="Entrez une note..."></textarea>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="saveNote()">✅ Sauvegarder</button>
+                <button class="btn btn-secondary" onclick="closeModal('modalModifyNote')">❌ Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Historique -->
+    <div class="modal" id="modalHistory">
+        <div class="modal-content">
+            <h2>📜 Historique des Actions</h2>
+            <div id="historyContent"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal('modalHistory')">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Statistiques -->
+    <div class="modal" id="modalStats">
+        <div class="modal-content">
+            <h2>📊 Statistiques Détaillées</h2>
+            <div id="statsContent"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal('modalStats')">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const addmoney = getElementById("modalModifyMoney")
+    addmoney.addEventListener("click",()=>{
+        console.log("test")
+    })
+    // Base de données en mémoire
+        let players = [];
+        let history = [];
+        let currentAdmin = {
+            name: "Admin Principal",
+            discord: "admin#0000"
+        };
+        let nextId = 1;
+
+        // Initialiser avec des données d'exemple
+        function initData() {
+            players = [
+                { id: 1, name: "Alice", money: 1500, note: "Joueuse régulière", active: true },
+                { id: 2, name: "Bob", money: 2300, note: "VIP", active: true },
+                { id: 3, name: "Charlie", money: 800, note: "", active: true }
+            ];
+            nextId = 4;
+            
+            history = [
+                { 
+                    timestamp: new Date(), 
+                    admin: currentAdmin.name,
+                    action: "Ajout du joueur avec 1500€",
+                    player: "Alice",
+                    oldAmount: 0,
+                    newAmount: 1500
+                }
+            ];
+            
+            updateDisplay();
+        }
+
+        // Ajouter une entrée à l'historique
+        function addHistory(action, playerName, oldAmount, newAmount) {
+            history.unshift({
+                timestamp: new Date(),
+                admin: currentAdmin.name,
+                action: action,
+                player: playerName,
+                oldAmount: oldAmount,
+                newAmount: newAmount
+            });
+        }
+
+        // Mettre à jour l'affichage
+        function updateDisplay() {
+            updateStats();
+            updateTable();
+            updatePlayerSelects();
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            const activePlayers = players.filter(p => p.active);
+            const totalMoney = activePlayers.reduce((sum, p) => sum + p.money, 0);
+            const avgMoney = activePlayers.length > 0 ? Math.round(totalMoney / activePlayers.length) : 0;
+
+            document.getElementById('totalPlayers').textContent = activePlayers.length;
+            document.getElementById('totalMoney').textContent = totalMoney.toLocaleString() + '€';
+            document.getElementById('avgMoney').textContent = avgMoney.toLocaleString() + '€';
+        }
+
+        // Mettre à jour le tableau
+        function updateTable() {
+            const tableContent = document.getElementById('tableContent');
+            const activePlayers = players.filter(p => p.active);
+
+            if (activePlayers.length === 0) {
+                tableContent.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">😕</div>
+                        <p>Aucun joueur enregistré</p>
+                        <p style="margin-top: 10px; font-size: 1.1em;">Cliquez sur "Ajouter un Joueur" pour commencer !</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>👤 Nom</th>
+                            <th>💰 Argent</th>
+                            <th>📝 Note</th>
+                            <th>⚡ Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            activePlayers.forEach(player => {
+                html += `
+                    <tr>
+                        <td>${player.id}</td>
+                        <td><strong>${player.name}</strong></td>
+                        <td class="money">${player.money.toLocaleString()}€</td>
+                        <td><div class="note-preview" title="${player.note}">${player.note || '-'}</div></td>
+                        <td class="action-buttons">
+                            <button class="mini-btn" style="background: #3498db; color: white;" onclick="quickModifyMoney(${player.id})">💵</button>
+                            <button class="mini-btn" style="background: #9b59b6; color: white;" onclick="openModifyNote(${player.id})">📝</button>
+                            <button class="mini-btn" style="background: #e74c3c; color: white;" onclick="deletePlayer(${player.id})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            tableContent.innerHTML = html;
+        }
+
+        // Mettre à jour les sélecteurs de joueurs
+        function updatePlayerSelects() {
+            const select = document.getElementById('selectPlayerMoney');
+            select.innerHTML = '<option value="">-- Choisir un joueur --</option>';
+            
+            players.filter(p => p.active).forEach(player => {
+                select.innerHTML += `<option value="${player.id}">${player.name} (${player.money}€)</option>`;
+            });
+        }
+
+        // Ouvrir/Fermer les modales
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Ouvrir le modal d'ajout
+        function openAddPlayer() {
+            document.getElementById('newPlayerName').value = '';
+            document.getElementById('newPlayerMoney').value = '0';
+            document.getElementById('newPlayerNote').value = '';
+            openModal('modalAddPlayer');
+        }
+
+        // Ajouter un joueur
+        function addPlayer() {
+            const name = document.getElementById('newPlayerName').value.trim();
+            const money = parseInt(document.getElementById('newPlayerMoney').value) || 0;
+            const note = document.getElementById('newPlayerNote').value.trim();
+
+            if (!name) {
+                alert('❌ Veuillez entrer un nom de joueur !');
+                return;
+            }
+
+            if (players.some(p => p.active && p.name.toLowerCase() === name.toLowerCase())) {
+                alert('❌ Un joueur avec ce nom existe déjà !');
+                return;
+            }
+
+            const newPlayer = {
+                id: nextId++,
+                name: name,
+                money: money,
+                note: note,
+                active: true
+            };
+
+            players.push(newPlayer);
+            addHistory(`Ajout du joueur avec ${money}€`, name, 0, money);
+            
+            updateDisplay();
+            closeModal('modalAddPlayer');
+            
+            alert(`✅ Joueur "${name}" ajouté avec succès !`);
+        }
+
+        // Ouvrir le modal de modification d'argent
+        function openModifyMoney() {
+            openModal('modalModifyMoney');
+        }
+
+        // Modification rapide d'argent
+        function quickModifyMoney(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const amount = prompt(`💰 Modifier l'argent de ${player.name}\nMontant actuel: ${player.money}€\n\nEntrez le montant à ajouter (+) ou retirer (-) :`);
+            
+            if (amount === null) return;
+            
+            const numAmount = parseInt(amount);
+            if (isNaN(numAmount)) {
+                alert('❌ Montant invalide !');
+                return;
+            }
+
+            const oldMoney = player.money;
+            player.money += numAmount;
+
+            const action = numAmount >= 0 ? `Ajout de ${numAmount}€` : `Retrait de ${Math.abs(numAmount)}€`;
+            addHistory(action, player.name, oldMoney, player.money);
+
+            updateDisplay();
+            alert(`✅ ${player.name} : ${oldMoney}€ → ${player.money}€`);
+        }
+
+        // Modifier l'argent
+        function modifyMoney() {
+            const playerId = parseInt(document.getElementById('selectPlayerMoney').value);
+            const amount = parseInt(document.getElementById('moneyAmount').value);
+
+            if (!playerId) {
+                alert('❌ Veuillez sélectionner un joueur !');
+                return;
+            }
+
+            if (isNaN(amount) || amount === 0) {
+                alert('❌ Veuillez entrer un montant valide !');
+                return;
+            }
+
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const oldMoney = player.money;
+            player.money += amount;
+
+            const action = amount >= 0 ? `Ajout de ${amount}€` : `Retrait de ${Math.abs(amount)}€`;
+            addHistory(action, player.name, oldMoney, player.money);
+
+            updateDisplay();
+            closeModal('modalModifyMoney');
+
+            alert(`✅ ${player.name} : ${oldMoney}€ → ${player.money}€`);
+        }
+
+        // Ouvrir le modal de modification de note
+        function openModifyNote(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            document.getElementById('notePlayerName').textContent = player.name;
+            document.getElementById('noteContent').value = player.note;
+            document.getElementById('noteContent').dataset.playerId = playerId;
+            openModal('modalModifyNote');
+        }
+
+        // Sauvegarder la note
+        function saveNote() {
+            const playerId = parseInt(document.getElementById('noteContent').dataset.playerId);
+            const note = document.getElementById('noteContent').value.trim();
+
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            player.note = note;
+            addHistory('Modification de la note', player.name, player.money, player.money);
+
+            updateDisplay();
+            closeModal('modalModifyNote');
+            alert('✅ Note mise à jour !');
+        }
+
+        // Supprimer un joueur
+        function deletePlayer(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            if (!confirm(`⚠️ Voulez-vous vraiment supprimer ${player.name} ?\n\nCette action est irréversible !`)) {
+                return;
+            }
+
+            player.active = false;
+            addHistory('Suppression du joueur', player.name, player.money, 0);
+
+            updateDisplay();
+            alert(`✅ ${player.name} a été supprimé.`);
+        }
+
+        // Afficher l'historique
+        function openHistory() {
+            const content = document.getElementById('historyContent');
+            
+            if (history.length === 0) {
+                content.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>Aucun historique disponible</p></div>';
+            } else {
+                let html = '<div style="max-height: 400px; overflow-y: auto;">';
+                
+                history.forEach(entry => {
+                    const date = entry.timestamp.toLocaleString('fr-FR');
+                    const diff = entry.newAmount - entry.oldAmount;
+                    const diffStr = diff !== 0 ? ` (${diff > 0 ? '+' : ''}${diff}€)` : '';
+                    
+                    html += `
+                        <div style="border-left: 4px solid #667eea; padding: 15px; margin-bottom: 15px; background: #f8f9ff; border-radius: 8px;">
+                            <div style="color: #666; font-size: 0.9em; margin-bottom: 5px;">🕐 ${date}</div>
+                            <div style="font-weight: bold; margin-bottom: 5px;">👤 ${entry.admin}</div>
+                            <div style="color: #667eea; margin-bottom: 5px;">⚡ ${entry.action}</div>
+                            <div>🎮 Joueur: <strong>${entry.player}</strong></div>
+                            ${diff !== 0 ? `<div style="color: #27ae60; font-weight: bold;">💰 ${entry.oldAmount}€ → ${entry.newAmount}€${diffStr}</div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                content.innerHTML = html;
+            }
+            
+            openModal('modalHistory');
+        }
+
+        // Afficher les statistiques détaillées
+        function openStats() {
+            const activePlayers = players.filter(p => p.active);
+            
+            if (activePlayers.length === 0) {
+                document.getElementById('statsContent').innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>Aucune statistique disponible</p></div>';
+                openModal('modalStats');
+                return;
+            }
+
+            const totalMoney = activePlayers.reduce((sum, p) => sum + p.money, 0);
+            const avgMoney = Math.round(totalMoney / activePlayers.length);
+            const richest = activePlayers.reduce((max, p) => p.money > max.money ? p : max);
+            const poorest = activePlayers.reduce((min, p) => p.money < min.money ? p : min);
+
+            const html = `
+                <div style="display: grid; gap: 20px;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 15px;">
+                        <div style="font-size: 2em; font-weight: bold;">${activePlayers.length}</div>
+                        <div>👥 Joueurs actifs</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 15px;">
+                        <div style="font-size: 2em; font-weight: bold;">${totalMoney.toLocaleString()}€</div>
+                        <div>💰 Argent total</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 15px;">
+                        <div style="font-size: 2em; font-weight: bold;">${avgMoney.toLocaleString()}€</div>
+                        <div>📊 Moyenne par joueur</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 20px; border-radius: 15px;">
+                        <div style="font-size: 1.5em; font-weight: bold;">${richest.name}</div>
+                        <div>🏆 Plus riche (${richest.money.toLocaleString()}€)</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 20px; border-radius: 15px;">
+                        <div style="font-size: 1.5em; font-weight: bold;">${poorest.name}</div>
+                        <div>📉 Plus pauvre (${poorest.money.toLocaleString()}€)</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('statsContent').innerHTML = html;
+            openModal('modalStats');
+        }
